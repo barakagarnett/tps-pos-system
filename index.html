@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TPS POS System</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      width: 350px;
+      margin: auto;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+
+    select, input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px;
+    }
+
+    button {
+      padding: 10px 20px;
+      background: green;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    h3 {
+      color: green;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>POS System</h2>
+
+  <select id="item">
+    <option value="I001,Rice,500">Rice - $500</option>
+    <option value="I002,Sugar,300">Sugar - $300</option>
+    <option value="I003,Milk,400">Milk - $400</option>
+  </select>
+
+  <input type="number" id="qty" value="1" min="1">
+
+  <h3 id="total">Total: $0</h3>
+
+  <button onclick="submitSale()">Submit Sale</button>
+</div>
+
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbyguwBDZ3ptR8lLBocBM9zb_Oo2ugQjkJ5ybPbjrZXUzGm1VR_wPTK-YGWORFoGf5Xc2A/exec";
+
+function updateTotal() {
+  let item = document.getElementById("item").value.split(",");
+  let qty = document.getElementById("qty").value;
+  let total = item[2] * qty;
+  document.getElementById("total").innerText = "Total: $" + total;
+}
+
+document.getElementById("item").addEventListener("change", updateTotal);
+document.getElementById("qty").addEventListener("input", updateTotal);
+
+function submitSale() {
+  let item = document.getElementById("item").value.split(",");
+  let qty = document.getElementById("qty").value;
+  let total = item[2] * qty;
+
+  let now = new Date();
+
+  let data = {
+    date: now.toLocaleDateString(),
+    time: now.toLocaleTimeString(),
+    itemCode: item[0],
+    itemName: item[1],
+    price: item[2],
+    quantity: qty,
+    total: total
+  };
+
+  fetch(scriptURL, {
+    method: "POST",
+    body: JSON.stringify(data)
+  })
+  .then(() => alert("Transaction Saved!"));
+}
+
+updateTotal();
+</script>
+
+</body>
+</html>
